@@ -1,12 +1,19 @@
 package com.example.ratelimiter.limiter;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class FixedWindowCounterRateLimiter implements RateLimiter {
 
     private final int limit;
     private final long windowMillis;
 
-    private int count = 0;
-    private long windowNumber = 0;
+    private static class Window {
+        int count = 0;
+        long windowNumber = 0;
+    }
+
+    private final Map<String, Window> clients = new HashMap<>();
 
     public FixedWindowCounterRateLimiter(int limit, long windowMillis) {
         this.limit = limit;
@@ -15,18 +22,21 @@ public class FixedWindowCounterRateLimiter implements RateLimiter {
 
     @Override
     public boolean isRequestAllowed(String clientId) {
+
+        Window window = clients.computeIfAbsent(clientId, id -> new Window());
+
         long currentWindow = System.currentTimeMillis() / windowMillis;
 
-        if (currentWindow != windowNumber) {   // this line changed
-            windowNumber = currentWindow;
-            count = 0;
+        if (currentWindow != window.windowNumber) {   // this line changed
+            window.windowNumber = currentWindow;
+            window.count = 0;
         }
 
-        if (count >= limit) {
+        if (window.count >= limit) {
             return false;
         }
 
-        count++;
+        window.count++;
         return true;
     }
 }
