@@ -15,15 +15,17 @@ public class FixedWindowCounterRateLimiter implements RateLimiter {
 
     @Override
     public boolean isRequestAllowed(String clientId) {
-        long currentWindow = System.currentTimeMillis()/windowMillis;
+        long currentWindow = System.currentTimeMillis() / windowMillis;
 
-        if (currentWindow!=windowMillis){
-            windowNumber=currentWindow;
+        if (currentWindow != windowNumber) {   // this line changed
+            windowNumber = currentWindow;
+            count = 0;
         }
 
-        if (count>=limit){
+        if (count >= limit) {
             return false;
         }
+
         count++;
         return true;
     }
